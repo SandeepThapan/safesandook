@@ -1,76 +1,83 @@
 # SafeSandook
 
-Your files. Your phone. Only you. Offline document locker, version 1.
+Your files. Your phone. Only you.
 
-## PC par chalana
+An offline document locker for photos, PDFs, files and notes. Version 1.
 
-Node.js 22 chahiye.
+## Run it on a PC
+
+You need Node.js 22 or newer.
 
 ```
 npm install
 npm run dev
 ```
 
-Browser mein `http://localhost:5173` kholo. Offline mode dekhna ho to:
+Open `http://localhost:5173` in a browser. To try offline mode:
 
 ```
 npm run build
 npm run preview
 ```
 
-## Phone ke liye APK banana
+## Build the Android APK
 
-1. GitHub par ek **private** repo banao.
-2. Is folder ko push karo:
+### With GitHub Actions
+
+1. Push the code to the `main` branch of a **private** repository.
+2. Open **Actions** and wait for "Build Android APK" to finish.
+3. Download **SafeSandook-apk** at the bottom of that run, unzip it and install `app-release.apk` on the phone.
+
+### With Android Studio
+
+1. Run `npm install` and `npm run android`.
+2. Open the `android` folder in Android Studio and let it sync.
+3. In CMD, run:
 
 ```
-git init -b main
-git add .
-git commit -m "SafeSandook v1"
-git remote add origin <repo ka URL>
-git push -u origin main
+set "JAVA_HOME=C:\Program Files\Android\Android Studio\jbr"
+cd android
+gradlew.bat assembleRelease
 ```
 
-3. GitHub par **Actions** kholo aur "Build Android APK" khatam hone do.
-4. Us run ke neeche **SafeSandook-apk** download karo, zip kholo aur `app-release.apk` phone mein install karo.
+The APK is saved at `android\app\build\outputs\apk\release\app-release.apk`.
 
-Android Studio hai to `npm run android` chalao aur `android` folder kholo.
+## Phone test checklist
 
-## Phone par ye check karo
+Use dummy files only, with mobile data and Wi-Fi turned off.
 
-Sirf dummy files se, aur mobile data / Wi-Fi band karke:
+- [ ] Save a photo from the camera and from the gallery
+- [ ] Open a PDF
+- [ ] Use the back button
+- [ ] The app locks 1 minute after leaving it
+- [ ] Adding an expiry date asks for notification permission
+- [ ] Send the backup file to Drive or WhatsApp
+- [ ] Restore that file on another phone
+- [ ] Install a new APK over the old one and check that the data is still there
 
-- [ ] Camera aur gallery se photo save
-- [ ] PDF kholna
-- [ ] Back button
-- [ ] App chhodne ke 1 min baad lock
-- [ ] Expiry date daalne par notification permission aana
-- [ ] Backup file Drive ya WhatsApp par bhejna
-- [ ] Dusre phone par usi file se restore
-- [ ] Naya APK purane ke upar install karna, data bacha rahe
+## How data is protected
 
-## Data kaise safe hai
+- Every file, name and note is encrypted on the phone with AES-256-GCM.
+- The password is strengthened with Argon2id. The password and recovery key are never stored.
+- A Content Security Policy blocks the app from contacting outside servers.
+- The Android app blocks screenshots and turns off Google's automatic backup.
+- A shared or downloaded copy is **unlocked**. Anyone who has it can open it.
+- If both the password and the recovery key are lost, the data cannot be recovered.
 
-- Har file, naam aur note phone par AES-256-GCM se encrypted save hota hai.
-- Password Argon2id se guzarta hai. Password aur recovery key kahin save nahi hote.
-- App bahar ke kisi server se baat nahi kar sakti (Content Security Policy).
-- Android app mein screenshots band hain aur Google ka automatic backup bhi band hai.
-- Share ya download ki hui copy **unlocked** hoti hai.
+## Before launch
 
-## Launch se pehle
+- `android/app/test-key.jks` is for testing only. Create a new key for the Play Store and keep it out of the repository. Changing the key means uninstalling the old app, so make a backup first.
+- Get a security review from an expert.
+- Write a privacy policy.
 
-- `android/app/test-key.jks` sirf testing ke liye hai. Play Store ke liye apni nayi key banao aur use repo mein mat daalo. Key badalne par purani app uninstall karni padegi, isliye pehle backup lo.
-- Kisi expert se security test karao.
-- Privacy policy likho.
+## Project files
 
-## Files
-
-| File | Kaam |
+| File | Purpose |
 |---|---|
-| `src/crypto.ts` | Encryption, password, recovery key |
-| `src/db.ts` | Phone mein save karna |
-| `src/vault.ts` | Items, backup, restore |
-| `src/App.tsx` | Saari screens |
-| `src/Viewer.tsx` | Photo, PDF, text, video kholna |
-| `src/native.ts` | Share, reminders (Android) |
-| `src/styles.css` | Colours aur look |
+| `src/crypto.ts` | Encryption, password and recovery key |
+| `src/db.ts` | Storage on the device |
+| `src/vault.ts` | Items, backup and restore |
+| `src/App.tsx` | All screens |
+| `src/Viewer.tsx` | Opens photos, PDFs, text and video |
+| `src/native.ts` | Sharing and reminders on Android |
+| `src/styles.css` | Colours and layout |
