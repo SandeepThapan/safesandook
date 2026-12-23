@@ -137,6 +137,15 @@ dt { color: var(--quiet) } dd { text-align: right; font-weight: 600; color: var(
 .rows b { font-size: 18px; font-weight: 600; color: var(--ink) }
 .rows button > span { display: flex; align-items: center; gap: 8px; color: var(--quiet); white-space: nowrap }
 
+.rows img, .applist img { width: 40px; height: 40px; flex: none; border-radius: 10px }
+.rows .app { padding: 10px 0 }
+.rows .app > .two { display: flex; align-items: stretch; gap: 0; white-space: normal }
+.meter { height: 6px; margin-top: 6px; border-radius: 3px; background: var(--rule); overflow: hidden }
+.meter i { display: block; height: 100%; background: var(--main) }
+.meter.full i { background: var(--danger) }
+.applist { list-style: none; height: 46dvh; overflow: auto }
+.applist button { width: 100%; min-height: 58px; display: flex; align-items: center; gap: 14px; font-weight: 600; color: var(--ink); border-bottom: 1px solid var(--rule) }
+
 .shade { position: fixed; inset: 0; z-index: 5; background: var(--shade); display: flex; align-items: flex-end; justify-content: center; animation: fade .16s }
 .sheet, .sheet form { display: flex; flex-direction: column; gap: 14px }
 .sheet { width: 100%; max-width: 560px; max-height: 92dvh; overflow: auto; padding: 26px 24px calc(var(--bottom) + 20px); border-radius: 24px 24px 0 0; background: var(--ground); color: var(--soft); animation: rise .2s ease-out }

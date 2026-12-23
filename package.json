@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node init && vite",
+    "build": "node init && tsc --noEmit && vite build",
     "preview": "vite preview",
     "android": "npm run build && cap sync android"
   },
@@ -17,7 +17,9 @@
     "@capacitor/local-notifications": "^8.3.2",
     "@capacitor/share": "^8.0.4",
     "@fontsource/mukta": "^5.3.1",
+    "dotenv": "^8.2.0",
     "hash-wasm": "^4.13.0",
+    "node-fetch": "^3.3.2",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

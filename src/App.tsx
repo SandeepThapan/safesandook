@@ -2,11 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import { App as Phone } from '@capacitor/app'
 import * as V from './vault'
 import type { Item, Settings } from './vault'
-import { handOut, isApp, scheduleReminders } from './native'
+import { clearLimits, handOut, isApp, scheduleReminders } from './native'
 import { Choices, Field, Header, Icon, NewPassword, Password, Sheet, fmtDate, fmtSize } from './ui'
 import Viewer from './Viewer'
+import Limits from './Limits'
 
-type Route = { at: 'home' | 'folder' | 'doc' | 'add' | 'edit' | 'backup' | 'restore' | 'settings' | 'password' | 'recovery' | 'folders'; id?: string }
+type Route = { at: 'home' | 'folder' | 'doc' | 'add' | 'edit' | 'backup' | 'restore' | 'settings' | 'password' | 'recovery' | 'folders' | 'limits'; id?: string }
 type Phase = 'loading' | 'setup' | 'restore' | 'key' | 'unlock' | 'forgot' | 'open' | 'broken'
 type Theme = 'phone' | 'light' | 'dark'
 
@@ -100,10 +101,11 @@ export default function App() {
         : <Editor key={route.at + route.id} item={route.at === 'edit' ? item : undefined} folder={route.id} settings={settings} onBack={back} onSaved={async n => { await reload(); back(); say(n > 1 ? `Saved ${n} files` : 'Saved') }} />; break
     case 'backup': screen = <Backup items={items} settings={settings} pending={pending} onBack={back} go={go} onDone={async at => { await saveSettings({ ...settings, lastBackup: at }); say('Backup file made. Check that it is where you want it.') }} />; break
     case 'restore': screen = <Restore merge onBack={back} onDone={async n => { await reload(); back(); say(n ? `Added ${n} items` : 'Everything was already here') }} />; break
-    case 'settings': screen = <SettingsScreen settings={settings} items={items} pending={pending} onBack={back} go={go} save={saveSettings} onErase={async () => { await V.erase(); await scheduleReminders([]); lock(); setPhase('setup') }} />; break
+    case 'settings': screen = <SettingsScreen settings={settings} items={items} pending={pending} onBack={back} go={go} save={saveSettings} onErase={async () => { await V.erase(); await clearLimits(); await scheduleReminders([]); lock(); setPhase('setup') }} />; break
     case 'password': screen = <ChangePassword onBack={back} onDone={() => { back(); say('Password changed') }} />; break
     case 'recovery': screen = <NewKey onBack={back} />; break
     case 'folders': screen = <Folders items={items} settings={settings} onBack={back} save={saveSettings} reload={reload} />; break
+    case 'limits': screen = <Limits onBack={back} say={say} goingOutside={goingOutside} />; break
     default: screen = <Home items={items} settings={settings} pending={pending} go={go} lock={lock} />
   }
   return <>{screen}{toast && <div className="toast" role="status">{toast}</div>}</>
@@ -331,7 +333,7 @@ function SettingsScreen({ settings, items, pending, onBack, go, save, onErase }:
   return <div className="screen"><Header title="Settings" onBack={onBack} />
     <main className="pad"><Choices label="Lock after leaving the app" value={settings.lockMinutes} options={[[0, 'At once'], [1, '1 min'], [5, '5 min'], [15, '15 min']]} onPick={v => save({ ...settings, lockMinutes: v })} />
       <Choices label="Theme" value={theme} options={[['phone', 'Phone'], ['light', 'Light'], ['dark', 'Dark']]} onPick={v => { setTheme(v); applyTheme(v) }} />
-      <div className="rows">{row('Change password', '', 'password')}{row('Make a new recovery key', '', 'recovery')}{row('Backup', pending ? `${pending} left` : 'Up to date', 'backup')}{row('Folders', String(settings.folders.length), 'folders')}</div></main>
+      <div className="rows">{row('Change password', '', 'password')}{row('Make a new recovery key', '', 'recovery')}{row('Backup', pending ? `${pending} left` : 'Up to date', 'backup')}{row('Folders', String(settings.folders.length), 'folders')}{row('App limits', '', 'limits')}</div></main>
     <footer><p className="quiet mid">Everything stays on this phone, {fmtSize(items.reduce((a, i) => a + (i.size ?? 0), 0))} used</p><button className="line red" onClick={() => setAsk(true)}>Delete everything</button></footer>
     {ask && <Sheet title={`Delete all ${items.length} items?`} onClose={() => setAsk(false)}><form onSubmit={erase}><p>{pending ? `${pending} ${pending === 1 ? 'item is' : 'items are'} not in any backup. ` : ''}This cannot be undone.</p>
       <Password label="Enter your password to confirm" value={pw} onValue={setPw} />{err && <p role="alert" className="bad">{err}</p>}

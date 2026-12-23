@@ -1,5 +1,5 @@
 // The few things that differ between the Android app and the browser.
-import { Capacitor } from '@capacitor/core'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Directory, Filesystem } from '@capacitor/filesystem'
 import { Share } from '@capacitor/share'
 import { LocalNotifications } from '@capacitor/local-notifications'
@@ -55,3 +55,20 @@ export async function scheduleReminders(items: Item[]) {
     })
   } catch (e) { console.warn('Reminders not set', e) }
 }
+
+// ---------- App limits (Android only) ----------
+export type PhoneApp = { pkg: string; name: string; icon: string }
+/** Both times are in minutes, for today. */
+export type Limit = PhoneApp & { minutes: number; used: number }
+export type LimitStatus = { usage: boolean; overlay: boolean; battery: boolean; limits: Limit[] }
+export const AppLimits = registerPlugin<{
+  status(): Promise<LimitStatus>
+  apps(): Promise<{ apps: PhoneApp[] }>
+  /** 0 minutes removes the limit. */
+  setLimit(x: { pkg: string; minutes: number }): Promise<void>
+  clear(): Promise<void>
+  openSettings(x: { which: 'usage' | 'overlay' | 'battery' }): Promise<void>
+}>('AppLimits')
+export const clearLimits = async () => { if (isApp) await AppLimits.clear() }
+/** The limits work without it, but the "App limits are on" notice stays hidden. */
+export const askNotifications = () => LocalNotifications.requestPermissions().catch(() => {})

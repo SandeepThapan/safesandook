@@ -2,7 +2,7 @@
 
 Your files. Your phone. Only you.
 
-An offline document locker for photos, PDFs, files and notes. Version 1.
+An offline document locker for photos, PDFs, files and notes. It can also set a daily time limit for other apps on Android. Version 1.
 
 ## Run it on a PC
 
@@ -55,6 +55,22 @@ Use dummy files only, with mobile data and Wi-Fi turned off.
 - [ ] Restore that file on another phone
 - [ ] Install a new APK over the old one and check that the data is still there
 
+App limits:
+
+- [ ] Allow the permissions and set a 2 minute limit on an app
+- [ ] The lock screen appears when the time is used up, and again when the app is reopened
+- [ ] Changing or removing the limit needs the password
+- [ ] The limit still works after closing SafeSandook and after restarting the phone
+
+## App limits
+
+Settings → App limits. Choose an app and the minutes allowed each day. When they are used up, the app is covered and closed each time it is opened, until midnight.
+
+- Android only. It needs Usage access and Display over other apps. If Android says "Restricted setting", open App info, tap the three dots and choose "Allow restricted settings".
+- Limits help with self-control. Turning off a permission, force stopping or uninstalling SafeSandook, or changing the phone's clock gets around them.
+- Usage is read from Android on the phone and is never sent anywhere. The names of limited apps are saved without encryption, because the limits must work while the sandook is locked. They are not part of the backup file.
+- The Play Store asks for a declaration about the background service, and the privacy policy must mention usage access.
+
 ## How data is protected
 
 - Every file, name and note is encrypted on the phone with AES-256-GCM.
@@ -79,5 +95,7 @@ Use dummy files only, with mobile data and Wi-Fi turned off.
 | `src/vault.ts` | Items, backup and restore |
 | `src/App.tsx` | All screens |
 | `src/Viewer.tsx` | Opens photos, PDFs, text and video |
-| `src/native.ts` | Sharing and reminders on Android |
+| `src/native.ts` | Sharing, reminders and the link to app limits on Android |
+| `src/Limits.tsx` | App limits screen |
+| `android/app/src/main/java/…/LimitService.java` | Counts app use and shows the lock screen |
 | `src/styles.css` | Colours and layout |
