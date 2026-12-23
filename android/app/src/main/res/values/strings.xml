@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SafeSandook</string>
+    <string name="title_activity_main">SafeSandook</string>
+    <string name="package_name">com.safesandook.app</string>
+    <string name="custom_url_scheme">com.safesandook.app</string>
+</resources>

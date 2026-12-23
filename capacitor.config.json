@@ -1,0 +1,10 @@
+{
+  "appId": "com.safesandook.app",
+  "appName": "SafeSandook",
+  "webDir": "dist",
+  "backgroundColor": "#DFE7E2",
+  "plugins": {
+    "SystemBars": { "style": "DARK", "initialViewportFitValueHint": "cover" },
+    "LocalNotifications": { "smallIcon": "ic_stat_sandook", "iconColor": "#1F5A4C" }
+  }
+}

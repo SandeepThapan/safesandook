@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only copies the person chose to share can be opened by other apps. -->
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="outbox" path="outbox/" />
+</paths>
